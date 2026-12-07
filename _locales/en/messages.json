@@ -76,7 +76,7 @@
     }
   },
   "errorGeneric": {
-    "message": "Translation failed. Check your connection or the service chosen in the extension options."
+    "message": "Translation failed. Check your connection or the service chosen in settings (⚙)."
   },
   "close": {
     "message": "Close"
@@ -85,9 +85,110 @@
     "message": "Privacy"
   },
   "privacyNotice": {
-    "message": "Text you choose to translate is sent to the translation service set in the options (default: MyMemory). The developer receives no data. Do not translate sensitive information."
+    "message": "Text you choose to translate is sent only to the official service set in settings (default: MyMemory, free). The developer receives no data. Do not translate sensitive information."
   },
   "ok": {
     "message": "Got it"
+  },
+  "settings": {
+    "message": "Settings"
+  },
+  "donate": {
+    "message": "Donate"
+  },
+  "donateTitle": {
+    "message": "Support development on Ko-fi"
+  },
+  "homeTitle": {
+    "message": "Back"
+  },
+  "settingService": {
+    "message": "Translation service"
+  },
+  "settingServiceDesc": {
+    "message": "Engine used for pages and text"
+  },
+  "cfgEmailLabel": {
+    "message": "Optional email (raises daily limit)"
+  },
+  "cfgApiKeyLabel": {
+    "message": "API key"
+  },
+  "cfgRegionLabel": {
+    "message": "Region (optional)"
+  },
+  "cfgEndpointLabel": {
+    "message": "Endpoint URL"
+  },
+  "cfgApiKeyOptLabel": {
+    "message": "API key (optional)"
+  },
+  "save": {
+    "message": "Save"
+  },
+  "saved": {
+    "message": "Saved"
+  },
+  "needServiceKey": {
+    "message": "Enter the API key first"
+  },
+  "invalidUrl": {
+    "message": "Enter a valid URL"
+  },
+  "settingAutoFallback": {
+    "message": "Automatic fallback"
+  },
+  "settingAutoFallbackDesc": {
+    "message": "Switch automatically to another free service on error"
+  },
+  "shortcutsTitle": {
+    "message": "Keyboard shortcuts"
+  },
+  "shortcutsDesc": {
+    "message": "Configure quick hotkeys"
+  },
+  "advancedOptions": {
+    "message": "Advanced options"
+  },
+  "advancedOptionsDesc": {
+    "message": "Open full settings page"
+  },
+  "privacyDesc": {
+    "message": "No data collected by the developer"
+  },
+  "webPageTitle": {
+    "message": "Web Page"
+  },
+  "textTitle": {
+    "message": "Text Translation"
+  },
+  "errQuotaMyMemory": {
+    "message": "MyMemory daily free quota exhausted. Add an email in Settings (⚙) to raise the limit, wait for renewal, or switch service."
+  },
+  "errQuota": {
+    "message": "Service quota exhausted. Wait for limit renewal or choose another service in Settings (⚙)."
+  },
+  "errBadKey": {
+    "message": "API key rejected or invalid. Check it in Settings (⚙)."
+  },
+  "errConfig": {
+    "message": "Service not configured: enter your API key in Settings (⚙)."
+  },
+  "errNetwork": {
+    "message": "Network error: check your internet connection and try again."
+  },
+  "errTimeout": {
+    "message": "Request timed out: the translation service did not respond."
+  },
+  "errHttp": {
+    "message": "The translation service returned an error (HTTP $CODE$).",
+    "placeholders": {
+      "code": {
+        "content": "$1"
+      }
+    }
+  },
+  "cmdTranslateSelection": {
+    "message": "Translate selected text"
   }
 }

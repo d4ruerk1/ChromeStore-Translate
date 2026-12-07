@@ -2,52 +2,198 @@
 <html>
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Translate</title>
 <link rel="stylesheet" href="popup.css">
 </head>
 <body>
-<main>
-  <div class="bar">
-    <select id="src" class="lang" data-i18n-aria="sourceLanguage"></select>
-    <button id="swap" class="icon" type="button" data-i18n-title="swap" data-i18n-aria="swap">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h11l-3-3M17 17H6l3 3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+
+<header id="header">
+  <img src="icons/icon32.png" alt="" width="26" height="26" class="logo">
+  <h1 id="headerTitle" data-i18n="extName">Translate</h1>
+  <div class="header-actions">
+    <button id="settingsBtn" class="icon-btn ghost" type="button" data-i18n-title="settings" data-i18n-aria="settings">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+      </svg>
     </button>
-    <select id="tgt" class="lang" data-i18n-aria="targetLanguage"></select>
-  </div>
-  <div class="panes">
-    <section class="pane">
-      <textarea id="input" dir="auto" spellcheck="true" maxlength="5000" data-i18n-ph="inputPlaceholder" data-i18n-aria="inputPlaceholder"></textarea>
-      <div class="tools">
-        <span id="count" class="muted">0 / 5000</span>
-        <button id="clear" class="icon sm" type="button" data-i18n-title="clear" data-i18n-aria="clear" hidden>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-        </button>
-      </div>
-    </section>
-    <section class="pane out">
-      <div id="output" dir="auto" role="status" aria-live="polite" tabindex="0" data-i18n-aria="outputLabel"></div>
-      <div class="tools">
-        <span id="detected" class="muted"></span>
-        <button id="copy" class="icon sm" type="button" data-i18n-title="copy" data-i18n-aria="copy" disabled>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5 15V6a2 2 0 0 1 2-2h8" fill="none" stroke="currentColor" stroke-width="2"/></svg>
-        </button>
-      </div>
-    </section>
-  </div>
-  <div class="foot">
-    <button id="page" class="primary" type="button">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z" fill="none" stroke="currentColor" stroke-width="2"/></svg>
-      <span id="pageLabel" data-i18n="translatePage"></span>
+    <button id="homeBtn" class="icon-btn ghost" type="button" data-i18n-title="homeTitle" data-i18n-aria="homeTitle" hidden>
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+        <polyline points="9 22 9 12 15 12 15 22"/>
+      </svg>
     </button>
-    <span id="pageHint" class="muted"></span>
-    <a id="privacy" href="#" class="muted link" data-i18n="privacy"></a>
+    <button id="coffeeBtn" class="icon-btn coffee-btn ghost" type="button" data-i18n-title="donateTitle" data-i18n-aria="donateTitle">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M18 8h1a4 4 0 0 1 0 8h-1"/>
+        <path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/>
+        <line x1="6" y1="1" x2="6" y2="4"/>
+        <line x1="10" y1="1" x2="10" y2="4"/>
+        <line x1="14" y1="1" x2="14" y2="4"/>
+      </svg>
+    </button>
   </div>
-  <div id="notice" class="notice" hidden>
-    <span data-i18n="privacyNotice"></span>
-    <button id="noticeOk" type="button" data-i18n="ok"></button>
+</header>
+
+<!-- Settings panel (full-view when active) -->
+<div id="settingsPanel" class="settings-view" hidden>
+  <div class="settings-card">
+    <div class="setting-service-block">
+      <div class="setting-text">
+        <span class="setting-title" data-i18n="settingService">Servizio di traduzione</span>
+        <span class="setting-desc" data-i18n="settingServiceDesc">Motore utilizzato per pagine e testo</span>
+      </div>
+      <div class="chips engine-grid" id="engineChips" role="group" data-i18n-aria="settingService">
+        <button type="button" data-engine="mymemory">MyMemory</button>
+        <button type="button" data-engine="google">Google Cloud</button>
+        <button type="button" data-engine="deepl">DeepL</button>
+        <button type="button" data-engine="azure">Azure</button>
+      </div>
+    </div>
+
+    <div id="serviceAlert" class="note-box warn" role="alert" hidden>
+      <div class="note-box-left">
+        <svg class="warn-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/>
+          <line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>
+        </svg>
+        <span id="serviceAlertText" class="note-box-text"></span>
+      </div>
+    </div>
+
+    <div id="serviceConfigBox" class="service-config" hidden>
+      <div id="cfg-mymemory" class="cfg-group" hidden>
+        <label class="cfg-label" for="mmEmail" data-i18n="cfgEmailLabel">Email facoltativa (alza il limite)</label>
+        <input id="mmEmail" type="email" class="cfg-input" placeholder="name@example.com" autocomplete="off">
+      </div>
+      <div id="cfg-google" class="cfg-group" hidden>
+        <label class="cfg-label" for="gKey" data-i18n="cfgApiKeyLabel">Chiave API</label>
+        <input id="gKey" type="password" class="cfg-input" placeholder="AIza..." autocomplete="off" spellcheck="false">
+      </div>
+      <div id="cfg-deepl" class="cfg-group" hidden>
+        <label class="cfg-label" for="dKey" data-i18n="cfgApiKeyLabel">Chiave API</label>
+        <input id="dKey" type="password" class="cfg-input" placeholder="xxxxxxxx-xxxx-...:fx" autocomplete="off" spellcheck="false">
+      </div>
+      <div id="cfg-azure" class="cfg-group" hidden>
+        <label class="cfg-label" for="azKey" data-i18n="cfgApiKeyLabel">Chiave API</label>
+        <input id="azKey" type="password" class="cfg-input" placeholder="Subscription key" autocomplete="off" spellcheck="false">
+        <label class="cfg-label" for="azRegion" data-i18n="cfgRegionLabel">Regione (facoltativa)</label>
+        <input id="azRegion" type="text" class="cfg-input" placeholder="westeurope" autocomplete="off" spellcheck="false">
+      </div>
+      <div class="cfg-actions">
+        <button id="saveServiceBtn" type="button" class="cfg-save-btn" data-i18n="save">Salva</button>
+        <span id="serviceStatus" class="cfg-status" role="status" aria-live="polite"></span>
+      </div>
+    </div>
+
+    <div class="setting-divider" id="shortcutsDivider"></div>
+
+    <div class="setting-row clickable" id="shortcutsBtn" role="button" tabindex="0">
+      <div class="setting-text">
+        <span class="setting-title" data-i18n="shortcutsTitle">Scorciatoie da tastiera</span>
+        <span class="setting-desc" data-i18n="shortcutsDesc">Configura i tasti rapidi</span>
+      </div>
+      <div class="setting-action-icons">
+        <svg class="shortcut-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="2" y="4" width="20" height="16" rx="2"/>
+          <line x1="6" y1="8" x2="6.01" y2="8"/><line x1="10" y1="8" x2="10.01" y2="8"/><line x1="14" y1="8" x2="14.01" y2="8"/><line x1="18" y1="8" x2="18.01" y2="8"/>
+          <line x1="6" y1="12" x2="6.01" y2="12"/><line x1="10" y1="12" x2="10.01" y2="12"/><line x1="14" y1="12" x2="14.01" y2="12"/><line x1="18" y1="12" x2="18.01" y2="12"/>
+          <line x1="7" y1="16" x2="17" y2="16"/>
+        </svg>
+        <svg class="chevron-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polyline points="9 18 15 12 9 6"/>
+        </svg>
+      </div>
+    </div>
   </div>
+
+  <div class="settings-footer">
+    <div class="author-row">
+      <span>Created by </span><a href="https://github.com/d4ruerk1" target="_blank" rel="noopener noreferrer" class="author-link">d4ruerk1</a>
+    </div>
+    <div class="version-group">
+      <span class="ver-pill">v1.2.0</span>
+    </div>
+  </div>
+</div>
+
+<main id="main">
+  <div id="notice" class="note-box info" role="note" hidden>
+    <div class="note-box-left">
+      <svg class="info-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6l8-3z"/>
+      </svg>
+      <span class="note-box-text" data-i18n="privacyNotice"></span>
+    </div>
+    <button id="noticeOk" class="notice-ok-btn" type="button" data-i18n="ok"></button>
+  </div>
+
+  <!-- Single compact card: TEXT & PAGE TRANSLATION -->
+  <section class="card" aria-labelledby="textCardT">
+    <div class="row">
+      <div class="section-title-wrap">
+        <svg class="section-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="m5 8 6 6"/><path d="m4 14 6-6 2-3"/><path d="M2 5h12"/><path d="M7 2h1"/>
+          <path d="m22 22-5-10-5 10"/><path d="M14 18h6"/>
+        </svg>
+        <h2 id="textCardT" data-i18n="textTitle">TRADUZIONE TESTO</h2>
+      </div>
+      <span id="detected" class="detected-pill"></span>
+    </div>
+
+    <div class="bar">
+      <div class="lang-wrap">
+        <select id="src" class="lang" data-i18n-aria="sourceLanguage"></select>
+      </div>
+      <button id="swap" class="icon-btn swap-btn" type="button" data-i18n-title="swap" data-i18n-aria="swap">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M7 7h11l-3-3M17 17H6l3 3"/>
+        </svg>
+      </button>
+      <div class="lang-wrap">
+        <select id="tgt" class="lang" data-i18n-aria="targetLanguage"></select>
+      </div>
+    </div>
+
+    <div class="panes">
+      <div class="pane">
+        <textarea id="input" dir="auto" spellcheck="true" maxlength="5000" data-i18n-ph="inputPlaceholder" data-i18n-aria="inputPlaceholder"></textarea>
+        <div class="tools">
+          <span id="count" class="muted">0 / 5000</span>
+          <button id="clear" class="icon-btn sm" type="button" data-i18n-title="clear" data-i18n-aria="clear" hidden>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+              <path d="M6 6l12 12M18 6L6 18"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="pane out">
+        <div id="output" dir="auto" role="status" aria-live="polite" tabindex="0" data-i18n-aria="outputLabel"></div>
+        <div class="tools">
+          <span id="outHint" class="muted"></span>
+          <button id="copy" class="icon-btn sm" type="button" data-i18n-title="copy" data-i18n-aria="copy" disabled>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="page-bar">
+      <button id="page" class="primary-btn" type="button">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z"/>
+        </svg>
+        <span id="pageLabel" data-i18n="translatePage">Traduci pagina</span>
+      </button>
+      <p id="pageHint" class="note page-hint" role="status"></p>
+      <button id="engineBadge" type="button" class="pill-badge" data-i18n-title="settings">MyMemory</button>
+    </div>
+  </section>
 </main>
+
 <script src="languages.js"></script>
 <script src="popup.js"></script>
 </body>

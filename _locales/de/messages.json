@@ -76,7 +76,7 @@
     }
   },
   "errorGeneric": {
-    "message": "Übersetzung fehlgeschlagen. Prüfe die Verbindung oder den in den Optionen gewählten Dienst."
+    "message": "Übersetzung fehlgeschlagen. Prüfe die Verbindung oder den gewählten Dienst in den Einstellungen (⚙)."
   },
   "close": {
     "message": "Schließen"
@@ -85,9 +85,110 @@
     "message": "Datenschutz"
   },
   "privacyNotice": {
-    "message": "Text, den du übersetzen lässt, wird an den in den Optionen gewählten Übersetzungsdienst gesendet (Standard: MyMemory). Der Entwickler erhält keine Daten. Übersetze keine sensiblen Informationen."
+    "message": "Der zu übersetzende Text wird nur an den gewählten offiziellen Dienst gesendet (Standard: MyMemory, kostenlos). Der Entwickler erhält keine Daten. Keine sensiblen Daten übersetzen."
   },
   "ok": {
     "message": "Verstanden"
+  },
+  "settings": {
+    "message": "Einstellungen"
+  },
+  "donate": {
+    "message": "Spenden"
+  },
+  "donateTitle": {
+    "message": "Entwicklung auf Ko-fi unterstützen"
+  },
+  "homeTitle": {
+    "message": "Zurück"
+  },
+  "settingService": {
+    "message": "Übersetzungsdienst"
+  },
+  "settingServiceDesc": {
+    "message": "Dienst für Seiten und Texte"
+  },
+  "cfgEmailLabel": {
+    "message": "Optionale E-Mail (erhöht Tageslimit)"
+  },
+  "cfgApiKeyLabel": {
+    "message": "API-Schlüssel"
+  },
+  "cfgRegionLabel": {
+    "message": "Region (optional)"
+  },
+  "cfgEndpointLabel": {
+    "message": "Endpunkt-URL"
+  },
+  "cfgApiKeyOptLabel": {
+    "message": "API-Schlüssel (optional)"
+  },
+  "save": {
+    "message": "Speichern"
+  },
+  "saved": {
+    "message": "Gespeichert"
+  },
+  "needServiceKey": {
+    "message": "Bitte zuerst API-Schlüssel eingeben"
+  },
+  "invalidUrl": {
+    "message": "Gültige URL eingeben"
+  },
+  "settingAutoFallback": {
+    "message": "Automatisches Fallback"
+  },
+  "settingAutoFallbackDesc": {
+    "message": "Bei Fehlern automatisch zu anderem Gratisdienst wechseln"
+  },
+  "shortcutsTitle": {
+    "message": "Tastenkürzel"
+  },
+  "shortcutsDesc": {
+    "message": "Schnelltasten festlegen"
+  },
+  "advancedOptions": {
+    "message": "Erweiterte Optionen"
+  },
+  "advancedOptionsDesc": {
+    "message": "Vollständige Einstellungsseite öffnen"
+  },
+  "privacyDesc": {
+    "message": "Keine Datenerfassung durch den Entwickler"
+  },
+  "webPageTitle": {
+    "message": "Webseite"
+  },
+  "textTitle": {
+    "message": "Textübersetzung"
+  },
+  "errQuotaMyMemory": {
+    "message": "Tägliches Gratis-Limit von MyMemory aufgebraucht. E-Mail in den Einstellungen (⚙) angeben, warten oder Dienst wechseln."
+  },
+  "errQuota": {
+    "message": "Dienst-Kontingent erschöpft. Warte auf Erneuerung oder wähle einen anderen Dienst in den Einstellungen (⚙)."
+  },
+  "errBadKey": {
+    "message": "API-Schlüssel ungültig oder abgelehnt. Prüfe ihn in den Einstellungen (⚙)."
+  },
+  "errConfig": {
+    "message": "Dienst nicht eingerichtet: API-Schlüssel in den Einstellungen (⚙) eingeben."
+  },
+  "errNetwork": {
+    "message": "Netzwerkfehler: Internetverbindung prüfen und erneut versuchen."
+  },
+  "errTimeout": {
+    "message": "Zeitüberschreitung: Der Übersetzungsdienst hat nicht geantwortet."
+  },
+  "errHttp": {
+    "message": "Der Übersetzungsdienst hat einen Fehler gemeldet (HTTP $CODE$).",
+    "placeholders": {
+      "code": {
+        "content": "$1"
+      }
+    }
+  },
+  "cmdTranslateSelection": {
+    "message": "Ausgewählten Text übersetzen"
   }
 }

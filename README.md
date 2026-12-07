@@ -1,52 +1,45 @@
-# Translate – estensione per Brave / Chrome / Edge (Chromium)
+# Translate — Estensione per Chrome, Chromium e Firefox
 
-Traduce testo selezionato (tasto destro → **Traduci «…»**) e intere pagine **sul posto**, senza ricaricare né proxare il sito: il DOM originale resta intatto (stessi elementi, link, eventi), si traduce solo il testo. Funziona su Linux, Windows, macOS e ChromeOS.
+Estensione Manifest V3 per tradurre testo selezionato, testo nel popup e intere pagine web **sul posto**, preservando il DOM originale (SPA, React/Vue, link e formattazione) senza ricaricare la pagina né usare proxy.
 
-> Progetto indipendente, non affiliato a Google, Brave, Microsoft, Translated o DeepL. "Chrome" nel nome del repository indica solo lo store di destinazione (Chrome Web Store).
+> Progetto open-source indipendente, non affiliato a Google, Mozilla, Microsoft, Translated S.r.l. o DeepL SE.
 
-## Installazione (modalità sviluppatore)
-1. Estrai lo zip.
-2. Apri `brave://extensions` (o `chrome://extensions`).
-3. Attiva **Modalità sviluppatore** → **Carica estensione non pacchettizzata** → seleziona la cartella estratta (quella che contiene `manifest.json`).
-4. Alla prima installazione si apre la pagina **Opzioni**: scegli il servizio di traduzione.
-5. Fissa l'icona nella barra.
+## Compatibilità browser
+- **Chrome / Brave / Edge / Opera / Vivaldi (Chromium ≥ 121)**
+- **Firefox Desktop e Firefox per Android (Gecko ≥ 128)**, con `browser_specific_settings` e `data_collection_permissions` configurati nel `manifest.json`.
 
-## Uso
-- **Popup** (clic sull'icona o `Alt+Shift+Y`): due riquadri, sinistra = lingua di partenza (default *Rileva lingua* o ultima usata), destra = lingua di arrivo (lingua del browser o ultima usata). Traduzione mentre scrivi, inverti lingue, copia, *Traduci pagina*.
-- **Selezione**: seleziona testo → tasto destro → *Traduci «…»* → scheda accanto al testo con la lingua modificabile.
-- **Pagina intera**: tasto destro → *Translate → Traduci pagina* / *Mostra originale*, oppure `Alt+Shift+U`.
-- **Opzioni**: tasto destro sull'icona → *Opzioni*.
-- Scorciatoie modificabili in `brave://extensions/shortcuts`.
+## Servizi supportati (4 API ufficiali)
+1. **MyMemory** *(predefinito — gratuito, plug and play, senza chiave API)* — API pubblica di Translated S.r.l. (Italia). Email facoltativa per aumentare il limite giornaliero.
+2. **Google Cloud Translation API v2** *(con chiave API dell'utente, quota gratuita mensile)*.
+3. **DeepL API Free / Pro** *(con chiave API dell'utente, piano Free 500k caratteri/mese)*.
+4. **Microsoft Azure Translator API v3** *(con chiave API dell'utente + regione opzionale, piano gratuito F0 2M caratteri/mese)*.
 
-## Come funziona la traduzione della pagina
-- Ogni blocco (paragrafo, voce di elenco, cella…) viene inviato con i tag inline come segnaposto, così la frase resta coerente e link/grassetti restano al loro posto.
-- Riusa i nodi originali (nessun elemento ricreato) → compatibile con React/Vue/SPA; "Mostra originale" ripristina tutto esattamente.
-- Traduzione *lazy*: prima ciò che è visibile, poi il resto mentre scorri; i contenuti caricati dinamicamente vengono tradotti in automatico.
-- Rispetta `translate="no"`, `.notranslate`, `code`, `pre`, campi modificabili.
-- Cache solo in memoria, richieste raggruppate secondo i limiti di ogni servizio, retry automatico.
+Nessun endpoint non ufficiale e nessun invio automatico verso fornitori non selezionati dall'utente.
 
-## Servizi di traduzione (solo API ufficiali)
-Dalla v1.1.0 l'endpoint **non ufficiale** `translate.googleapis.com/translate_a` (client `gtx`) è stato **rimosso**: usarlo violava i termini di servizio di Google. Ora scegli tu il servizio nelle Opzioni:
+## Caratteristiche principali
+- **Interfaccia scura moderna** con pannello impostazioni integrato, chip di cambio rapido servizio, popup responsive e pillola/scheda in pagina isolata via Shadow DOM.
+- **Velocità e coerenza**: deduplicazione in batch, coalescing delle richieste concorrenti, cache LRU in memoria (8.000 voci), rilevamento coerente della lingua di pagina (`P.sourceLang`) e percorso rapido in testo puro.
+- **Rispetto della privacy**: rispetta `translate="no"`, `.notranslate`, `code`, `pre` e campi modificabili; nessuna telemetria o cookie.
 
-| Servizio | Chiave | Note |
-|---|---|---|
-| **MyMemory** (predefinito) | no | API pubblica di Translated S.r.l. (Italia). Gratuita con limite giornaliero (più alto se indichi un'email) e testi fino a 500 byte: ottima per selezioni e popup, **non per pagine intere**. |
-| **Google Cloud Translation API** | sì, tua | API ufficiale, quota gratuita mensile secondo il listino Google Cloud. Consigliata per le pagine intere. Limita la chiave alla sola "Cloud Translation API". |
-| **DeepL API** (Free/Pro) | sì, tua | API ufficiale. Le chiavi Free finiscono con `:fx`. Meno lingue supportate. |
+## Scorciatoie da tastiera
+- **Globali (browser)**:
+  - `Alt+Shift+T` — Apri il popup **T**ranslate
+  - `Alt+Shift+P` — Traduci la **P**agina / mostra l'originale
+  - `Alt+Shift+S` — Traduci il testo **S**elezionato
+- **Nel popup**:
+  - `Ctrl+Enter` / `Cmd+Enter` — Traduci subito il testo inserito
+  - `Alt+S` — Inverti lingue (**S**wap)
+  - `Alt+P` — Traduci **P**agina / mostra l'originale
+  - `Esc` — Chiudi pannello impostazioni
 
-Le chiavi restano in `chrome.storage.local` (mai sincronizzate) e vengono inviate solo al servizio corrispondente.
+## Installazione locale (sviluppo)
+- **Chromium**: apri `chrome://extensions`, attiva *Modalità sviluppatore* → *Carica estensione non pacchettizzata* sulla cartella estratta.
+- **Firefox**: apri `about:debugging#/runtime/this-firefox` → *Carica componente aggiuntivo temporaneo* → seleziona `manifest.json`.
 
-## Privacy e conformità (UE / Italia / Chrome Web Store)
-- **Dati trattati**: il testo che scegli di tradurre va al servizio scelto e a nessun altro. Lo sviluppatore non ha server e non riceve nulla. Nessun analytics, cookie o tracciamento. Dettagli in `privacy.html` (IT/EN) e avviso alla prima apertura del popup.
-- **Permessi**: `activeTab`, `scripting`, `contextMenus`, `storage` + gli endpoint HTTPS ufficiali dei tre servizi. Non sono richiesti permessi host generici o opzionali. Nessun content script permanente su tutte le pagine.
-- **GDPR / Codice Privacy**: il testo viene inviato solo su tua richiesta esplicita; il ruolo GDPR dello sviluppatore e dei fornitori dipende dal servizio scelto, dai termini applicabili e dall'uso concreto, come spiegato in `privacy.html`.
-- **Accessibilità**: navigazione da tastiera, etichette ARIA, focus visibile, tema chiaro/scuro automatico, `prefers-reduced-motion`, supporto lingue RTL. Riferimento: WCAG 2.1 AA (la Legge Stanca e l'European Accessibility Act non si applicano direttamente a un'estensione gratuita di un privato: sono usati come buona pratica).
-- Interfaccia localizzata automaticamente (IT, EN, ES, FR, DE, PT-BR); i nomi delle 130+ lingue sono generati con `Intl.DisplayNames` nella lingua del browser.
-
-## Pubblicazione sul Chrome Web Store
-- **Scheda Privacy**: dichiara i tipi di dati *"Contenuti del sito web"* (testo inviato per la traduzione) e *"Informazioni personali"* (email facoltativa inviata a MyMemory per alzare il limite giornaliero), spunta le tre certificazioni (nessuna vendita, nessun uso estraneo allo scopo, nessun uso per credito) e indica come URL dell'informativa la versione pubblica di `privacy.html`.
-- **Giustificazioni permessi**: `activeTab`/`scripting` = tradurre la scheda corrente dopo un'azione dell'utente; `contextMenus` = voce del menu; `storage` = preferenze; host = endpoint ufficiali dei servizi di traduzione; nessun host facoltativo o generico.
-- **Digital Services Act (UE)**: se distribuisci l'estensione gratis e senza attività commerciale dichiarati **non trader**; i dati di contatto pubblici (nome, indirizzo, telefono) servono solo se sei un *trader*.
+## Conformità Store, GitHub, UE e Leggi Italiane
+- **Chrome Web Store**: `activeTab`, `scripting`, `contextMenus`, `storage` e host esclusivamente ufficiali; conforme a *User Data Policy (Limited Use)*.
+- **Firefox Add-ons (AMO)**: supporto `background.scripts`, CSP restrittiva (`script-src 'self'`), zero `eval`/`innerHTML` e `data_collection_permissions` dichiarate (`websiteContent`, opzionale `personallyIdentifyingInfo` per l'email MyMemory).
+- **UE & Italia**: conforme a **GDPR (Reg. UE 2016/679)**, **Codice Privacy (D.Lgs. 196/2003 mod. D.Lgs. 101/2018)**, **Direttiva ePrivacy (2002/58/CE)** e **DSA (Reg. UE 2022/2065)** come progetto privato non-trader. Vedi [PRIVACY.md](PRIVACY.md) e [privacy.html](privacy.html).
 
 ## Licenza
-Distribuito sotto licenza [Apache 2.0](LICENSE).
+Distribuito sotto licenza [GPL-3.0](LICENSE).

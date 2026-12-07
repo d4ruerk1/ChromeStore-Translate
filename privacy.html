@@ -5,59 +5,71 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Translate – Privacy</title>
 <style>
-:root{color-scheme:light dark}
-body{max-width:760px;margin:40px auto;padding:0 20px;font:15px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,Ubuntu,sans-serif}
-h1{font-size:24px}h2{font-size:18px;margin-top:32px}hr{margin:40px 0;border:0;border-top:1px solid #8884}
-table{border-collapse:collapse;width:100%;font-size:14px}td,th{border:1px solid #8884;padding:6px 8px;text-align:left;vertical-align:top}
+:root{
+  color-scheme:dark;
+  --bg:#131217;--fg:#eeedf2;--mut:#8e8d99;--card:#1e1d24;--line:#2e2d3a;--acc:#9e8cfc;--acc2:#b8a9ff;
+}
+*{box-sizing:border-box}
+body{max-width:780px;margin:0 auto;padding:32px 20px 52px;background:var(--bg);color:var(--fg);font:14.5px/1.65 system-ui,-apple-system,"Segoe UI",Roboto,Ubuntu,sans-serif}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:24px 26px}
+h1{font-size:23px;font-weight:800;margin:0 0 8px;background:linear-gradient(135deg,var(--acc),var(--acc2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+h2{font-size:17px;margin-top:26px;color:var(--acc2)}
+p,li{color:var(--fg)}
+.meta{color:var(--mut);font-size:13px;margin-bottom:20px}
+hr{margin:34px 0;border:0;border-top:1px solid var(--line)}
+table{border-collapse:collapse;width:100%;font-size:13.5px;margin-top:12px}
+td,th{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+th{background:#272630;color:var(--acc2)}
+code{background:#272630;padding:1px 6px;border-radius:6px;font-size:13px;color:var(--acc2)}
 </style>
 </head>
 <body>
+<div class="card">
 <h1>Translate – Informativa sulla privacy</h1>
-<p>Ultimo aggiornamento: 14 ottobre 2026 · versione 1.1.0 · Reg. (UE) 2016/679 (GDPR), D.Lgs. 196/2003 come modificato dal D.Lgs. 101/2018, Direttiva 2002/58/CE (ePrivacy)</p>
+<p class="meta">Ultimo aggiornamento: 7 dicembre 2026 · versione 1.2.0 · Reg. (UE) 2016/679 (GDPR), D.Lgs. 196/2003 come modificato dal D.Lgs. 101/2018 (Codice Privacy), Direttiva 2002/58/CE (ePrivacy)</p>
 
 <h2>In breve</h2>
-<p>Translate non ha server propri e lo sviluppatore <strong>non riceve, non conserva e non vende</strong> alcun dato. Il testo che <strong>scegli tu</strong> di tradurre viene inviato direttamente dal tuo browser al servizio di traduzione che hai selezionato nelle opzioni. Nessun analytics, pubblicità, cookie o tracciamento.</p>
+<p>Translate non ha server propri e lo sviluppatore <strong>non riceve, non conserva, non profila e non vende</strong> alcun dato. Il testo che <strong>scegli tu</strong> di tradurre viene inviato direttamente dal tuo browser via HTTPS esclusivamente al servizio ufficiale che hai selezionato nelle impostazioni (nessun invio automatico verso altri fornitori). Nessun analytics, pubblicità, cookie o tracciamento.</p>
 
 <h2>Quali dati vengono trattati e da chi</h2>
 <ul>
-<li><strong>Testo da tradurre</strong> (testo selezionato, testo scritto nel popup o, solo se lo chiedi, il testo della pagina aperta). Può contenere dati personali se la pagina ne contiene. Viene inviato via HTTPS <em>solo</em> al servizio scelto. Non vengono inviati l'indirizzo della pagina, i cookie o identificativi del browser.</li>
-<li><strong>Preferenze</strong> (lingue usate, servizio scelto, eventuali chiavi API, email facoltativa per MyMemory): salvate solo nel tuo browser (<code>chrome.storage.local</code>), mai sincronizzate.</li>
-<li><strong>Bozza del popup</strong>: conservata solo per la sessione (<code>chrome.storage.session</code>) e cancellata alla chiusura del browser.</li>
+<li><strong>Testo da tradurre</strong> (testo selezionato, testo scritto nel popup o, solo su tua richiesta esplicita, il testo della pagina aperta). Può contenere dati personali se presenti nella pagina. Viene inviato via HTTPS <em>solo</em> al servizio scelto. Non vengono inviati l'URL della pagina, cookie o identificativi del browser.</li>
+<li><strong>Preferenze e chiavi locali</strong> (lingue usate, servizio scelto, eventuali chiavi API, email facoltativa per MyMemory): salvate solo localmente nel tuo browser (<code>chrome.storage.local</code>), mai sincronizzate.</li>
+<li><strong>Bozza del popup</strong>: conservata solo per la sessione corrente (<code>chrome.storage.session</code>) e cancellata alla chiusura del browser.</li>
 </ul>
 
 <table>
-<tr><th>Servizio</th><th>Fornitore</th><th>Quando riceve dati</th></tr>
-<tr><td>MyMemory (predefinito)</td><td>Translated S.r.l., Roma, Italia</td><td>Se scelto. Riceve il testo e, se la inserisci, la tua email (serve solo ad alzare il limite giornaliero). Informativa: mymemory.translated.net</td></tr>
-<tr><td>Google Cloud Translation API</td><td>Google Ireland Ltd. / Google LLC</td><td>Se scelto, con la tua chiave e secondo i termini Google Cloud che hai accettato. Possibile trasferimento extra-UE coperto dall'EU-US Data Privacy Framework e dalle clausole contrattuali standard di Google.</td></tr>
-<tr><td>DeepL API</td><td>DeepL SE, Colonia, Germania</td><td>Se scelto, con la tua chiave e secondo i termini DeepL API che hai accettato.</td></tr>
+<tr><th>Servizio ufficiale</th><th>Fornitore</th><th>Quando riceve dati</th></tr>
+<tr><td>MyMemory (predefinito, gratis)</td><td>Translated S.r.l., Roma, Italia</td><td>Se scelto. Riceve il testo da tradurre e, solo se la inserisci volontariamente, la tua email (usata da MyMemory per alzare il limite giornaliero).</td></tr>
+<tr><td>Google Cloud Translation API</td><td>Google Ireland Ltd. / Google LLC</td><td>Se scelto, con la tua chiave API e secondo i termini Google Cloud. Eventuali trasferimenti extra-UE sono coperti dall'EU-US Data Privacy Framework e dalle clausole contrattuali standard (SCC).</td></tr>
+<tr><td>DeepL API (Free / Pro)</td><td>DeepL SE, Colonia, Germania</td><td>Se scelto, con la tua chiave API e secondo i termini DeepL API.</td></tr>
+<tr><td>Microsoft Azure Translator</td><td>Microsoft Ireland Operations Ltd. / Microsoft Corp.</td><td>Se scelto, con la tua chiave API e regione facoltativa. Eventuali trasferimenti extra-UE sono coperti dall'EU-US Data Privacy Framework e dalle SCC di Microsoft.</td></tr>
 </table>
 
-<h2>Ruoli (GDPR)</h2>
-<p>Lo sviluppatore non riceve il testo e non lo tratta per finalità proprie. Il ruolo GDPR del fornitore scelto, e l'eventuale ruolo dello sviluppatore o dell'utente che configura una chiave, dipendono dal servizio, dai suoi termini e dall'uso concreto: verifica l'informativa e i termini del fornitore prima di inviare dati personali. L'invio avviene solo dopo una richiesta esplicita di traduzione; la base giuridica applicabile va valutata dal soggetto che determina finalità e mezzi del trattamento.</p>
+<h2>Ruoli (GDPR) e base giuridica</h2>
+<p>Lo sviluppatore non riceve il testo e non effettua alcun trattamento sui suoi server. L'invio avviene esclusivamente su tua iniziativa esplicita (Art. 6(1)(a)/(b)/(f) GDPR secondo il contesto d'uso); la valutazione dei ruoli GDPR (titolare/responsabile) in relazione al fornitore terzo selezionato dipende dai termini contrattuali applicabili a quel fornitore. Non vengono installati cookie né effettuati accessi a scopi di tracciamento ai sensi dell'art. 122 del D.Lgs. 196/2003 e della Direttiva ePrivacy.</p>
 
 <h2>Permessi richiesti</h2>
 <ul>
-<li><code>activeTab</code>, <code>scripting</code>: accedere alla scheda corrente solo dopo una tua azione (clic, menu, scorciatoia) per tradurla.</li>
-<li><code>contextMenus</code>: voce «Traduci» nel menu del tasto destro.</li>
-<li><code>storage</code>: ricordare lingue e servizio scelto.</li>
-<li>Accesso a <code>api.mymemory.translated.net</code>, <code>translation.googleapis.com</code>, <code>api-free.deepl.com</code>, <code>api.deepl.com</code>: inviare il testo al servizio scelto (solo a quello).</li>
+<li><code>activeTab</code>, <code>scripting</code>: accedere alla scheda corrente solo dopo una tua azione (clic, menu contestuale, scorciatoia) per tradurla sul posto.</li>
+<li><code>contextMenus</code>: aggiungere le voci «Traduci» nel menu contestuale.</li>
+<li><code>storage</code>: salvare localmente nel dispositivo lingue, servizio scelto e chiavi API.</li>
+<li>Accesso agli host ufficiali dei 4 servizi: <code>api.mymemory.translated.net</code>, <code>translation.googleapis.com</code>, <code>api-free.deepl.com</code>, <code>api.deepl.com</code>, <code>api.cognitive.microsofttranslator.com</code>.</li>
 </ul>
 
-<h2>Chrome Web Store: uso limitato</h2>
-<p>L'uso delle informazioni ricevute dall'estensione è conforme alle norme del Chrome Web Store sui dati degli utenti (<em>User Data Policy</em>), inclusi i requisiti di <em>Uso limitato</em>: i dati servono solo alla traduzione richiesta, non vengono venduti, non sono usati per pubblicità o profilazione e non sono letti da persone.</p>
+<h2>Conformità Store (Chrome Web Store, Firefox AMO) e Digital Services Act</h2>
+<p>L'estensione è conforme alla <em>Chrome Web Store User Data Policy</em> (inclusi i requisiti di <em>Limited Use</em>), alle <em>Mozilla Add-on Policies</em> (con dichiarazione <code>data_collection_permissions</code> nel manifest) e alle norme italiane ed europee applicabili. Estensione gratuita e open-source distribuita da sviluppatore privato (non-trader ai sensi del Regolamento UE 2022/2065 – DSA).</p>
 
-<h2>Consigli</h2>
-<p>Non tradurre dati sensibili (password, dati sanitari, documenti riservati) con servizi di terzi. Per massima riservatezza, non inviarli a un servizio remoto.</p>
-
-<h2>I tuoi diritti</h2>
-<p>Per cancellare tutti i dati locali basta disinstallare l'estensione. Per i dati ricevuti dai servizi di traduzione puoi esercitare i diritti degli artt. 15–22 GDPR presso il fornitore scelto e proporre reclamo al Garante per la protezione dei dati personali (garanteprivacy.it). Contatti per questa estensione: sezione Issues del repository GitHub <code>d4ruerk1/ChromeStore-Translate</code>.</p>
+<h2>Consigli e diritti dell'interessato</h2>
+<p>Non tradurre informazioni riservate o sensibili (password, dati sanitari, documenti confidenziali). Disinstallando l'estensione elimini tutti i dati locali. Per i dati inviati ai fornitori terzi puoi esercitare i diritti previsti dagli artt. 15–22 GDPR direttamente verso il fornitore scelto e proporre reclamo al Garante per la protezione dei dati personali (<code>garanteprivacy.it</code>). Contatti: sezione Issues del repository GitHub <code>d4ruerk1/ChromeStore-Translate</code>.</p>
 
 <hr>
 
 <h1>Translate – Privacy policy</h1>
-<p>Last updated: 14 October 2026 · version 1.1.0</p>
-<p>Translate has no servers and the developer receives, stores and sells <strong>no data</strong>. Only the text <strong>you choose</strong> to translate (selection, popup text or, on request, the current page) is sent over HTTPS directly from your browser to the translation service you selected in the options: MyMemory (Translated S.r.l., Italy, default), Google Cloud Translation API (your key), DeepL API (your key). If you enter the optional email for MyMemory, it is sent to MyMemory together with the text, only to raise the daily limit. Each provider processes it under its own privacy policy. No URLs, cookies or identifiers are sent. Preferences and API keys stay in <code>chrome.storage.local</code> and are never synced; the popup draft is kept only for the session. No analytics, ads or tracking.</p>
-<p>Permissions: activeTab / scripting (translate the current tab after your action), contextMenus (right-click item), storage (remember languages and service), access to the official translation endpoints listed above.</p>
-<p>The use of information received by this extension adheres to the Chrome Web Store User Data Policy, including the Limited Use requirements. Avoid translating sensitive information. Uninstalling removes all locally stored data. Contact: Issues on the GitHub repository <code>d4ruerk1/ChromeStore-Translate</code>.</p>
+<p class="meta">Last updated: 7 December 2026 · version 1.2.0 · GDPR (EU) 2016/679, Italian Privacy Code (D.Lgs. 196/2003 as amended by D.Lgs. 101/2018), ePrivacy Directive 2002/58/EC</p>
+<p>Translate runs no developer servers and the developer receives, stores, profiles, and sells <strong>no data</strong>. Only the text <strong>you explicitly choose</strong> to translate (selection, popup text or, on your request, the current web page) is sent over HTTPS directly from your browser solely to the official translation service you selected in settings (never silently forwarded to another provider): <strong>MyMemory</strong> (Translated S.r.l., Italy, free default), <strong>Google Cloud Translation API</strong> (your key), <strong>DeepL API</strong> (your key), or <strong>Microsoft Azure Translator</strong> (your key). If you voluntarily provide an email for MyMemory, it is sent only to MyMemory to raise your daily quota. No page URLs, cookies, or browser identifiers are transmitted. Preferences and keys remain in <code>chrome.storage.local</code> (never synced); popup drafts remain in <code>chrome.storage.session</code> only. No analytics, ads, or tracking.</p>
+<p>Permissions: <code>activeTab</code> / <code>scripting</code> (translate the current tab only on user action), <code>contextMenus</code> (right-click menu), <code>storage</code> (local preferences), and host access strictly limited to the official endpoints of the 4 supported providers.</p>
+<p>This extension complies with the Chrome Web Store User Data Policy (Limited Use), Mozilla Firefox Add-on Policies, GDPR, ePrivacy, and Italian data protection law. Avoid translating sensitive data. Uninstalling removes all local data. You may exercise GDPR Articles 15–22 rights with the chosen provider or lodge a complaint with the competent EU supervisory authority (in Italy: Garante per la protezione dei dati personali). Contact: Issues on GitHub <code>d4ruerk1/ChromeStore-Translate</code>.</p>
+</div>
 </body>
 </html>

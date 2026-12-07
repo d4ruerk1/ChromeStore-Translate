@@ -22,8 +22,23 @@
   async function rpc(texts, tl, format, sl = 'auto') {
     if (!alive()) throw new Error('Extension reloaded');
     const r = await chrome.runtime.sendMessage({ type: 'translate', texts, sl, tl, format });
-    if (!r || !r.ok) throw new Error((r && r.error) || 'error');
+    if (!r || !r.ok) {
+      const err = new Error((r && r.error) || 'error');
+      err.code = r && r.error;
+      err.engine = r && r.engine;
+      throw err;
+    }
     return r;
+  }
+
+  function errorText(code, engine) {
+    if (code === 'quota') return t(engine === 'mymemory' ? 'errQuotaMyMemory' : 'errQuota');
+    if (code === 'badKey') return t('errBadKey');
+    if (code === 'config') return t('errConfig');
+    if (code === 'timeout') return t('errTimeout');
+    if (code === 'network') return t('errNetwork');
+    if (code && code.startsWith('http:')) return t('errHttp', [code.slice(5)]);
+    return t('errorGeneric');
   }
 
   /* ================= DOM classification ================= */
@@ -79,7 +94,7 @@
 
   /* ================= Page translation state ================= */
   const P = {
-    on: false, tl: null, detected: null, gen: 0, busy: 0,
+    on: false, tl: null, userSrc: 'auto', sourceLang: null, detected: null, gen: 0, busy: 0, err: false, errCode: '', errEngine: '',
     texts: new Map(),      // Text -> { orig, tr }
     created: new Set(),    // synthetic Text nodes we inserted
     orders: new Map(),     // container -> original child array (only when reordered)
@@ -107,33 +122,51 @@
   const lead = (s) => s.match(/^\s*/)[0];
   const trail = (s) => s.match(/\s*$/)[0];
   function fit(orig, translated) {
+    if (typeof translated !== 'string') return orig;
     const core = translated.trim();
     if (!core) return orig.trim() ? (lead(orig) || trail(orig) ? ' ' : '') : orig;
     return lead(orig) + core + trail(orig);
   }
 
-  /** Serialize a unit into placeholder markup using original text. */
+  /** Serialize a unit into plain text (when no child elements) or placeholder markup. */
   function serialize(unit) {
     const els = [], parents = [];
-    let html = '';
+    let html = '', plain = '', hasMarkup = false;
     const walk = (c, ci) => {
       for (let n = c.firstChild; n; n = n.nextSibling) {
-        if (n.nodeType === 3) html += esc(origOf(n));
-        else if (isInlineEl(n)) {
+        if (n.nodeType === 3) {
+          const val = origOf(n);
+          html += esc(val);
+          if (!hasMarkup) plain += val;
+        } else if (isInlineEl(n)) {
+          hasMarkup = true;
           const i = els.push(n) - 1; parents.push(ci);
-          html += `<span i=${i}>`; walk(n, i); html += '</span>';
+          html += `<span i="${i}">`; walk(n, i); html += '</span>';
         } else if (n.nodeType === 1 || n.nodeType === 8) {
+          hasMarkup = true;
           const i = els.push(n) - 1; parents.push(ci);
-          html += `<br i=${i}>`;
+          html += `<br i="${i}">`;
         }
       }
     };
     walk(unit, -1);
-    return { html, els, parents };
+    return { html, plain: hasMarkup ? null : plain, els, parents };
+  }
+
+  /** Apply plain text translation to a unit that has no child elements. */
+  function applyPlain(unit, translated) {
+    if (typeof translated !== 'string') return false;
+    const nodes = Array.from(unit.childNodes).filter((n) => n.nodeType === 3);
+    if (!nodes.length) return false;
+    const joined = nodes.map(origOf).join('');
+    setText(nodes[0], fit(joined, translated));
+    for (let k = 1; k < nodes.length; k++) setText(nodes[k], '');
+    return true;
   }
 
   /** Apply placeholder translation; returns false if structure can't be mapped safely. */
   function applyMarkup(unit, s, translated) {
+    if (typeof translated !== 'string') return false;
     const body = parseHTML(translated);
     const seen = new Array(s.els.length).fill(false);
     const seqs = new Map(); // container index -> [string | elIndex]
@@ -215,41 +248,62 @@
     return out;
   }
 
-  /** Safe fallback: translate each text node on its own. */
+  function chooseSourceLang(texts) {
+    if (P.userSrc && P.userSrc !== 'auto') return P.userSrc;
+    if (!P.sourceLang) return 'auto';
+    const maxLen = texts.reduce((m, s) => Math.max(m, s.trim().length), 0);
+    return maxLen < 40 ? P.sourceLang : 'auto';
+  }
+
+  /** Safe fallback: translate each text node on its own as plain text. */
   async function translateNodes(nodes, gen) {
     if (!nodes.length) return;
     const origs = nodes.map(origOf);
-    const r = await rpc(origs.map(esc), P.tl, 'html');
+    const sl = chooseSourceLang(origs);
+    const r = await rpc(origs, P.tl, 'text', sl);
     if (gen !== P.gen) return;
-    noteDetected(r.detected);
+    noteDetected(r.detected, origs);
     nodes.forEach((n, i) => {
-      if (!n.isConnected || origOf(n) !== origs[i]) return;
-      setText(n, fit(origs[i], parseHTML(r.translations[i]).textContent));
+      const tr = r.translations && r.translations[i];
+      if (typeof tr !== 'string' || !n.isConnected || origOf(n) !== origs[i]) return;
+      setText(n, fit(origs[i], tr));
     });
     P.mo && P.mo.takeRecords();
   }
 
   /* ================= Scheduling ================= */
   function track(u) {
-    if (!u || P.unitEls.has(u) && P.pending.has(u)) return;
+    if (!u || (P.unitEls.has(u) && P.pending.has(u))) return;
     P.unitEls.add(u);
     P.io.observe(u);
-    // Elements without a box (display:contents) never intersect: queue them directly.
     if (!u.getClientRects().length && getComputedStyle(u).display === 'contents') { P.io.unobserve(u); queue(u); }
   }
   function trackAttrs(el) {
     if (!P.attrEls.has(el)) { P.attrEls.add(el); P.io.observe(el); }
   }
   function queue(u) { P.pending.add(u); schedule(); }
-  function schedule() { if (!P.timer) P.timer = setTimeout(flush, 30); }
+  function schedule() { if (!P.timer) P.timer = setTimeout(flush, 15); }
 
   function onIntersect(entries) {
+    const visible = [];
+    const prefetch = [];
+    const vh = innerHeight || 900;
     for (const e of entries) {
       if (!e.isIntersecting) continue;
       const el = e.target;
       P.io.unobserve(el);
       if (P.attrEls.has(el)) { P.attrEls.delete(el); P.attrPending.add(el); }
-      if (P.unitEls.has(el)) P.pending.add(el);
+      if (P.unitEls.has(el)) {
+        const rect = e.boundingClientRect;
+        if (rect && rect.bottom >= 0 && rect.top <= vh) visible.push(el);
+        else prefetch.push(el);
+      }
+    }
+    if (visible.length) {
+      const rest = Array.from(P.pending);
+      P.pending = new Set([...visible, ...rest, ...prefetch]);
+    } else {
+      for (const el of prefetch) P.pending.add(el);
     }
     schedule();
   }
@@ -259,40 +313,73 @@
     if (!P.on) return;
     const gen = P.gen;
     if (P.attrPending.size) flushAttrs(gen);
-    while (P.pending.size && P.busy < 3) {
-      const batch = [];
-      let chars = 0;
+    while (P.pending.size && P.busy < 5) {
+      const plainBatch = [];
+      const htmlBatch = [];
+      let plainChars = 0;
+      let htmlChars = 0;
       for (const u of P.pending) {
         P.pending.delete(u);
         if (!u.isConnected || inSkipped(u)) continue;
         const s = serialize(u);
-        if (!LETTER.test(s.html.replace(/<[^>]*>/g, ''))) continue;
-        if (s.html.length > 4000) { run(gen, () => translateNodes(textNodesOf(u), gen)); continue; }
-        batch.push({ u, s });
-        chars += s.html.length;
-        if (chars > 4000 || batch.length >= 60) break;
+        if (s.plain !== null) {
+          if (!LETTER.test(s.plain)) continue;
+          if (s.plain.length > 4000) { run(gen, () => translateNodes(textNodesOf(u), gen)); continue; }
+          plainBatch.push({ u, s });
+          plainChars += s.plain.length;
+        } else {
+          if (!LETTER.test(s.html.replace(/<[^>]*>/g, ''))) continue;
+          if (s.html.length > 4000) { run(gen, () => translateNodes(textNodesOf(u), gen)); continue; }
+          htmlBatch.push({ u, s });
+          htmlChars += s.html.length;
+        }
+        if (plainChars > 4000 || htmlChars > 4000 || (plainBatch.length + htmlBatch.length) >= 60) break;
       }
-      if (batch.length) run(gen, () => translateUnits(batch, gen));
+      if (plainBatch.length) run(gen, () => translatePlainUnits(plainBatch, gen));
+      if (htmlBatch.length) run(gen, () => translateHtmlUnits(htmlBatch, gen));
     }
   }
 
   function run(gen, fn) {
     P.busy++; status();
-    fn().catch(() => { if (gen === P.gen) P.err = true; })
-      .finally(() => { P.busy--; if (gen === P.gen) { status(); if (P.pending.size || P.attrPending.size) schedule(); } });
+    fn().catch((e) => {
+      if (gen === P.gen) {
+        P.err = true;
+        P.errCode = (e && e.code) || '';
+        P.errEngine = (e && e.engine) || '';
+      }
+    }).finally(() => { P.busy--; if (gen === P.gen) { status(); if (P.pending.size || P.attrPending.size) schedule(); } });
   }
 
-  async function translateUnits(batch, gen) {
-    const r = await rpc(batch.map((b) => b.s.html), P.tl, 'html');
+  async function translatePlainUnits(batch, gen) {
+    const texts = batch.map((b) => b.s.plain);
+    const sl = chooseSourceLang(texts);
+    const r = await rpc(texts, P.tl, 'text', sl);
     if (gen !== P.gen) return;
-    noteDetected(r.detected);
+    noteDetected(r.detected, texts);
+    batch.forEach(({ u, s }, i) => {
+      if (!u.isConnected) return;
+      if (serialize(u).plain !== s.plain) { queue(u); return; }
+      const tr = r.translations && r.translations[i];
+      if (typeof tr === 'string') applyPlain(u, tr);
+    });
+    P.mo && P.mo.takeRecords();
+  }
+
+  async function translateHtmlUnits(batch, gen) {
+    const htmls = batch.map((b) => b.s.html);
+    const sl = chooseSourceLang(htmls.map((h) => h.replace(/<[^>]*>/g, '')));
+    const r = await rpc(htmls, P.tl, 'html', sl);
+    if (gen !== P.gen) return;
+    noteDetected(r.detected, htmls.map((h) => h.replace(/<[^>]*>/g, '')));
     const fallback = [];
     batch.forEach(({ u, s }, i) => {
       if (!u.isConnected) return;
-      if (serialize(u).html !== s.html) { queue(u); return; } // changed while in flight
-      if (!applyMarkup(u, s, r.translations[i])) fallback.push(u);
+      if (serialize(u).html !== s.html) { queue(u); return; }
+      const tr = r.translations && r.translations[i];
+      if (!applyMarkup(u, s, tr)) fallback.push(u);
     });
-    P.mo.takeRecords();
+    P.mo && P.mo.takeRecords();
     if (fallback.length) await translateNodes(fallback.flatMap(textNodesOf), gen);
   }
 
@@ -301,7 +388,7 @@
     for (const el of P.attrPending) {
       P.attrPending.delete(el);
       if (!el.isConnected || el.closest('[translate="no"],.notranslate,[' + HOST_ATTR + ']')) continue;
-      let rec = P.attrs.get(el);
+      const rec = P.attrs.get(el);
       for (const a of ATTRS) {
         const v = el.getAttribute(a);
         if (v == null) continue;
@@ -313,17 +400,19 @@
     }
     if (!items.length) return;
     run(gen, async () => {
-      const r = await rpc(items.map((x) => esc(x.v)), P.tl, 'html');
+      const vals = items.map((x) => x.v);
+      const r = await rpc(vals, P.tl, 'text', chooseSourceLang(vals));
       if (gen !== P.gen) return;
       for (const [k, { el, a, v }] of items.entries()) {
         if (el.getAttribute(a) !== v) continue;
-        const tr = parseHTML(r.translations[k]).textContent;
+        const tr = r.translations && r.translations[k];
+        if (typeof tr !== 'string') continue;
         let rec = P.attrs.get(el);
         if (!rec) P.attrs.set(el, (rec = {}));
         rec[a] = { orig: v, tr };
         el.setAttribute(a, tr);
       }
-      P.mo.takeRecords();
+      P.mo && P.mo.takeRecords();
     });
   }
 
@@ -351,14 +440,25 @@
     }
   }
 
-  function noteDetected(l) { if (l && !P.detected) P.detected = l; }
+  function noteDetected(l, sampleTexts) {
+    if (!l) return;
+    if (!P.detected) P.detected = l;
+    if (l !== P.tl && Array.isArray(sampleTexts) && sampleTexts.some((x) => x && x.trim().length >= 30)) {
+      P.sourceLang = l;
+    }
+  }
 
   async function translatePage(tl) {
     const s = await settings();
     tl = tl || s.tgt;
     if (P.on && P.tl === tl) return state();
     if (P.on) restorePage(true);
-    P.on = true; P.tl = tl; P.detected = null; P.err = false; P.gen++; lastBusy = null;
+    P.on = true; P.tl = tl; P.userSrc = s.src || 'auto'; P.detected = null; P.sourceLang = null; P.err = false; P.errCode = ''; P.errEngine = ''; P.gen++; lastBusy = null;
+    const htmlLang = document.documentElement && document.documentElement.lang;
+    if (htmlLang) {
+      const norm = TLang.normalize(htmlLang);
+      if (norm && norm !== tl) P.sourceLang = norm;
+    }
     P.io = new IntersectionObserver(onIntersect, { rootMargin: '600px 200px' });
     P.mo = new MutationObserver(onMutations);
     const units = new Set();
@@ -370,10 +470,11 @@
     const title = document.title;
     if (title && LETTER.test(title)) {
       const gen = P.gen;
-      rpc([esc(title)], tl, 'html').then((r) => {
-        if (gen !== P.gen || document.title !== title) return;
-        P.title = { orig: title, tr: parseHTML(r.translations[0]).textContent };
-        document.title = P.title.tr;
+      rpc([title], tl, 'text', chooseSourceLang([title])).then((r) => {
+        const tr = r.translations && r.translations[0];
+        if (gen !== P.gen || document.title !== title || typeof tr !== 'string') return;
+        P.title = { orig: title, tr };
+        document.title = tr;
       }).catch(() => {});
     }
     pill('progress');
@@ -393,7 +494,7 @@
     for (const [el, rec] of P.attrs) for (const a in rec) if (el.getAttribute(a) === rec[a].tr) el.setAttribute(a, rec[a].orig);
     if (P.title && document.title === P.title.tr) document.title = P.title.orig;
     P.texts.clear(); P.created.clear(); P.orders.clear(); P.attrs.clear();
-    P.unitEls = new WeakSet(); P.attrEls = new WeakSet(); P.title = null;
+    P.unitEls = new WeakSet(); P.attrEls = new WeakSet(); P.title = null; P.sourceLang = null;
     if (!silent) { pill(null); report(); }
     return state();
   }
@@ -410,32 +511,32 @@
     if (!busy) report();
   }
 
-  /* ================= UI (Shadow DOM, isolated from page CSS) ================= */
+  /* ================= UI (Shadow DOM, C.V. dark palette) ================= */
   const CSS = `
   :host{all:initial}
   *{box-sizing:border-box;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Ubuntu,Cantarell,"Noto Sans",sans-serif}
-  .pill,.card{--bg:#fff;--fg:#1f2328;--mut:#5b636e;--line:#e3e6ea;--acc:#2563eb;--accbg:#eef3ff;color:var(--fg);background:var(--bg);
-    border:1px solid var(--line);box-shadow:0 8px 28px rgba(0,0,0,.16),0 1px 3px rgba(0,0,0,.08);font-size:13px;line-height:1.45}
-  @media (prefers-color-scheme:dark){.pill,.card{--bg:#202328;--fg:#e8eaed;--mut:#a3a9b2;--line:#363b43;--acc:#7aa7ff;--accbg:#273246}}
-  .pill{position:fixed;right:16px;bottom:16px;z-index:2147483647;display:flex;align-items:center;gap:8px;padding:6px 6px 6px 12px;border-radius:999px;
+  .pill,.card{--bg:#1e1d24;--card2:#272630;--fg:#eeedf2;--mut:#8e8d99;--line:#2e2d3a;--acc:#9e8cfc;--acc2:#b8a9ff;--accbg:rgba(158,140,252,.18);--warn:#ff6b6b;
+    color:var(--fg);background:var(--bg);border:1px solid var(--line);box-shadow:0 12px 32px rgba(0,0,0,.45),0 2px 6px rgba(0,0,0,.25);font-size:13px;line-height:1.45}
+  .pill{position:fixed;right:16px;bottom:16px;z-index:2147483647;display:flex;align-items:center;gap:8px;padding:7px 7px 7px 14px;border-radius:999px;
     transition:opacity .25s,transform .25s}
   .pill.hide{opacity:0;transform:translateY(8px);pointer-events:none}
-  .pill .lbl{white-space:nowrap;max-width:320px;overflow:hidden;text-overflow:ellipsis}
+  .pill .lbl{white-space:nowrap;max-width:320px;overflow:hidden;text-overflow:ellipsis;font-weight:500}
   button,select{font:inherit;color:inherit}
-  .btn{border:0;background:var(--accbg);color:var(--acc);border-radius:999px;padding:5px 12px;cursor:pointer;font-weight:600}
-  .btn:hover{filter:brightness(.96)} .btn:focus-visible,.x:focus-visible,select:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
-  .x{display:inline-grid;place-items:center;border:0;background:transparent;color:var(--mut);width:28px;height:28px;border-radius:50%;cursor:pointer;padding:0;flex:none}
-  .x:hover{background:var(--accbg)}
+  .btn{border:1px solid rgba(158,140,252,.35);background:var(--accbg);color:var(--acc2);border-radius:999px;padding:5px 12px;cursor:pointer;font-weight:600;transition:background .15s,border-color .15s,transform .12s}
+  .btn:hover{background:var(--acc);color:#fff;border-color:var(--acc)} .btn:active{transform:scale(.96)}
+  .btn:focus-visible,.x:focus-visible,select:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+  .x{display:inline-grid;place-items:center;border:0;background:transparent;color:var(--mut);width:28px;height:28px;border-radius:50%;cursor:pointer;padding:0;flex:none;transition:background .15s,color .15s}
+  .x:hover{background:var(--card2);color:var(--fg)}
   .spin{width:14px;height:14px;border:2px solid var(--line);border-top-color:var(--acc);border-radius:50%;animation:s .8s linear infinite;flex:none}
   @keyframes s{to{transform:rotate(360deg)}}
   @media (prefers-reduced-motion:reduce){.spin{animation-duration:2.4s}.pill{transition:none}}
-  .card{position:absolute;z-index:2147483647;width:min(380px,calc(100vw - 24px));border-radius:14px;padding:12px 12px 8px}
-  .hd{display:flex;align-items:center;gap:6px;color:var(--mut);font-size:12px;margin-bottom:8px}
-  .hd select{border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:3px 6px;max-width:170px;color:var(--fg)}
+  .card{position:absolute;z-index:2147483647;width:min(380px,calc(100vw - 24px));border-radius:18px;padding:14px 14px 10px}
+  .hd{display:flex;align-items:center;gap:6px;color:var(--mut);font-size:12px;margin-bottom:10px}
+  .hd select{border:1px solid var(--line);background:var(--card2);border-radius:8px;padding:4px 8px;max-width:170px;color:var(--fg);font-weight:600}
   .hd .sp{flex:1}
-  .out{font-size:15px;white-space:pre-wrap;word-wrap:break-word;max-height:260px;overflow:auto;min-height:22px;user-select:text}
-  .out.err{color:#d93025;font-size:13px}
-  .ft{display:flex;justify-content:flex-end;gap:6px;margin-top:8px}
+  .out{font-size:14.5px;white-space:pre-wrap;word-wrap:break-word;max-height:260px;overflow:auto;min-height:22px;user-select:text;color:var(--fg)}
+  .out.err{color:var(--warn);font-size:13px}
+  .ft{display:flex;justify-content:flex-end;gap:6px;margin-top:10px}
   `;
   let root = null;
   function ui() {
@@ -457,37 +558,31 @@
       else if (k === 'text') e.textContent = attrs[k];
       else e.setAttribute(k, attrs[k]);
     }
-    kids.forEach((c) => c && e.append(c));
+    e.append(...kids);
     return e;
   };
+  const xIcon = () => {
+    const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    s.setAttribute('width', '14'); s.setAttribute('height', '14'); s.setAttribute('viewBox', '0 0 24 24');
+    const p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    p.setAttribute('d', 'M6 6l12 12M18 6L6 18'); p.setAttribute('stroke', 'currentColor');
+    p.setAttribute('stroke-width', '2'); p.setAttribute('stroke-linecap', 'round');
+    s.append(p);
+    return s;
+  };
 
-  function xIcon() {
-    const NS = 'http://www.w3.org/2000/svg';
-    const svg = document.createElementNS(NS, 'svg');
-    svg.setAttribute('viewBox', '0 0 24 24'); svg.setAttribute('width', '16'); svg.setAttribute('height', '16'); svg.setAttribute('aria-hidden', 'true');
-    const p = document.createElementNS(NS, 'path');
-    p.setAttribute('d', 'M6 6l12 12M18 6L6 18'); p.setAttribute('stroke', 'currentColor'); p.setAttribute('stroke-width', '2'); p.setAttribute('stroke-linecap', 'round');
-    svg.appendChild(p);
-    return svg;
-  }
+  /* ---------- floating page-status pill ---------- */
   let pillEl = null, pillTimer = 0;
-  function pill(kind, err) {
+  function pill(kind) {
     clearTimeout(pillTimer);
-    if (!kind) { if (pillEl) pillEl.remove(); pillEl = null; return; }
+    if (!kind) { if (pillEl) { pillEl.remove(); pillEl = null; } return; }
     const r = ui();
-    if (!pillEl || !pillEl.isConnected) {
-      pillEl = h('div', { class: 'pill', role: 'status', 'aria-live': 'polite' });
-      pillEl.addEventListener('mouseenter', () => { clearTimeout(pillTimer); pillEl.classList.remove('hide'); });
-      pillEl.addEventListener('mouseleave', () => { if (!P.busy) autoHide(); });
-      r.appendChild(pillEl);
-    }
+    if (!pillEl) { pillEl = h('div', { class: 'pill', role: 'status', 'aria-live': 'polite' }); r.appendChild(pillEl); }
     pillEl.classList.remove('hide');
     pillEl.replaceChildren();
-    if (kind === 'progress') pillEl.append(h('span', { class: 'spin', 'aria-hidden': 'true' }), h('span', { class: 'lbl', text: t('translating') }));
-    else if (kind === 'error') pillEl.append(h('span', { class: 'lbl', text: t('errorGeneric') }));
+    if (kind === 'progress') pillEl.append(h('span', { class: 'spin' }), h('span', { class: 'lbl', text: t('translating') }));
     else {
-      const label = P.detected && P.detected !== P.tl
-        ? `${langName(P.detected)} → ${langName(P.tl)}` : t('translatedTo', [langName(P.tl)]);
+      const label = kind === 'error' ? errorText(P.errCode, P.errEngine) : (P.detected ? `${langName(P.detected)} → ${langName(P.tl)}` : t('translatedTo', [langName(P.tl)]));
       pillEl.append(h('span', { class: 'lbl', text: label }));
     }
     pillEl.append(
@@ -541,13 +636,14 @@
       out.replaceChildren(h('span', { class: 'spin', 'aria-label': t('translating') }));
       try {
         const res = await rpc([text], tl, 'text');
-        result = res.translations[0];
+        const tr = res.translations && res.translations[0];
+        result = typeof tr === 'string' ? tr : '';
         out.textContent = result;
         out.lang = tl;
         if (res.detected) src.textContent = langName(res.detected);
       } catch (e) {
         out.className = 'out err';
-        out.textContent = t('errorGeneric');
+        out.textContent = errorText(e && e.code, e && e.engine);
       }
     };
     select.addEventListener('change', () => { chrome.storage.local.set({ tgt: select.value }); go(select.value); });

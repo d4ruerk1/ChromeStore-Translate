@@ -76,7 +76,7 @@
     }
   },
   "errorGeneric": {
-    "message": "Échec de la traduction. Vérifiez votre connexion ou le service choisi dans les options de l'extension."
+    "message": "Échec de la traduction. Vérifiez la connexion ou le service choisi dans les paramètres (⚙)."
   },
   "close": {
     "message": "Fermer"
@@ -85,9 +85,110 @@
     "message": "Confidentialité"
   },
   "privacyNotice": {
-    "message": "Le texte que vous choisissez de traduire est envoyé au service de traduction défini dans les options (par défaut : MyMemory). Le développeur ne reçoit aucune donnée. Ne traduisez pas d'informations sensibles."
+    "message": "Le texte à traduire est envoyé uniquement au service officiel choisi dans les paramètres (par défaut : MyMemory, gratuit). Le développeur ne reçoit aucune donnée. Ne traduisez pas d’informations sensibles."
   },
   "ok": {
     "message": "Compris"
+  },
+  "settings": {
+    "message": "Paramètres"
+  },
+  "donate": {
+    "message": "Faire un don"
+  },
+  "donateTitle": {
+    "message": "Soutenir le développement sur Ko-fi"
+  },
+  "homeTitle": {
+    "message": "Retour"
+  },
+  "settingService": {
+    "message": "Service de traduction"
+  },
+  "settingServiceDesc": {
+    "message": "Moteur utilisé pour les pages et le texte"
+  },
+  "cfgEmailLabel": {
+    "message": "E-mail facultatif (augmente la limite)"
+  },
+  "cfgApiKeyLabel": {
+    "message": "Clé API"
+  },
+  "cfgRegionLabel": {
+    "message": "Région (facultative)"
+  },
+  "cfgEndpointLabel": {
+    "message": "URL du point de terminaison"
+  },
+  "cfgApiKeyOptLabel": {
+    "message": "Clé API (facultative)"
+  },
+  "save": {
+    "message": "Enregistrer"
+  },
+  "saved": {
+    "message": "Enregistré"
+  },
+  "needServiceKey": {
+    "message": "Saisissez d’abord la clé API"
+  },
+  "invalidUrl": {
+    "message": "Saisissez une URL valide"
+  },
+  "settingAutoFallback": {
+    "message": "Bascule automatique"
+  },
+  "settingAutoFallbackDesc": {
+    "message": "Passe automatiquement à un autre service gratuit en cas d’erreur"
+  },
+  "shortcutsTitle": {
+    "message": "Raccourcis clavier"
+  },
+  "shortcutsDesc": {
+    "message": "Configurer les touches rapides"
+  },
+  "advancedOptions": {
+    "message": "Options avancées"
+  },
+  "advancedOptionsDesc": {
+    "message": "Ouvrir la page complète des paramètres"
+  },
+  "privacyDesc": {
+    "message": "Aucune donnée collectée par le développeur"
+  },
+  "webPageTitle": {
+    "message": "Page Web"
+  },
+  "textTitle": {
+    "message": "Traduction de Texte"
+  },
+  "errQuotaMyMemory": {
+    "message": "Limite quotidienne gratuite de MyMemory épuisée. Ajoutez un e-mail dans les paramètres (⚙) pour l’augmenter, attendez ou changez de service."
+  },
+  "errQuota": {
+    "message": "Quota du service épuisé. Attendez le renouvellement ou choisissez un autre service dans les paramètres (⚙)."
+  },
+  "errBadKey": {
+    "message": "Clé API invalide ou refusée. Vérifiez-la dans les paramètres (⚙)."
+  },
+  "errConfig": {
+    "message": "Service non configuré : saisissez votre clé API dans les paramètres (⚙)."
+  },
+  "errNetwork": {
+    "message": "Erreur réseau : vérifiez votre connexion Internet et réessayez."
+  },
+  "errTimeout": {
+    "message": "Délai dépassé : le service de traduction n’a pas répondu."
+  },
+  "errHttp": {
+    "message": "Le service de traduction a renvoyé une erreur (HTTP $CODE$).",
+    "placeholders": {
+      "code": {
+        "content": "$1"
+      }
+    }
+  },
+  "cmdTranslateSelection": {
+    "message": "Traduire le texte sélectionné"
   }
 }
